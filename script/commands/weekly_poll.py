@@ -157,8 +157,6 @@ class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Admin-
 
         if not scripts_json["scripts"]:
             return await interaction.response.send_message("Inga scripts sparade", ephemeral=True)
-        
-        scripts = scripts_json["scripts"].items()
 
         lines = []
         for key, script_data in scripts_json["scripts"].items():
