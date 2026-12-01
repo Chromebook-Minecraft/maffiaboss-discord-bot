@@ -160,7 +160,7 @@ class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Admin-
 
         lines = []
         for key, script_data in scripts_json["scripts"].items():
-            lines.append(f" - **{script_data['name']}**{' 🗳️' if script_data['in_poll'] else ''}: {key}")
+            lines.append(f" - **{script_data['name']}**{' 🏳️‍⚧️' if script_data['in_poll'] else ''}: {key}")
 
         await interaction.response.send_message("\n".join(lines), ephemeral=True)
 
@@ -198,7 +198,7 @@ class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Admin-
 
             if isinstance(script_channel, discord.abc.Messageable):
                 script_message = await script_channel.fetch_message(script["message_id"])
-                await script_message.add_reaction("🗳️")
+                await script_message.add_reaction("🏳️‍⚧️")
                 save_json(SCRIPTS_FILE, scripts_json)
                 return await interaction.response.send_message(f"{script['name']} är nu tillagt.", ephemeral=True)
             else:
@@ -222,7 +222,7 @@ class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Admin-
             if isinstance(script_channel, discord.abc.Messageable):
                 script_message = await script_channel.fetch_message(script["message_id"])
                 if self.bot.user is not None:
-                    await script_message.remove_reaction("🗳️", self.bot.user)
+                    await script_message.remove_reaction("🏳️‍⚧️", self.bot.user)
                     save_json(SCRIPTS_FILE, scripts_json)
                     return await interaction.response.send_message(f"{script['name']} är nu borttaget.", ephemeral=True)
             
