@@ -1,13 +1,10 @@
-import os
-import re
-from datetime import timedelta
-
 import discord
 from discord import app_commands
-from discord.ext import commands, tasks
+from discord.ext import commands
 
 
-class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Admin-kommandon gällande botc poll/script hantering."):
+@app_commands.default_permissions(administrator=True)
+class Pride(commands.GroupCog, group_name="pride", group_description="🏳️‍🌈"):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self.channel = None
@@ -22,15 +19,15 @@ class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Admin-
 
         await message.add_reaction("🏳️‍🌈")
 
-    @app_commands.command(name="set_script_channel", description="Ändra script kanal **rensar script databas**")
-    async def set_announcement_channel(self, interaction: discord.Interaction, script_channel: discord.TextChannel):
-        if self.channel == script_channel.id:
-            return await interaction.response.send_message(f"{script_channel} är redan vald", ephemeral=True)
+    @app_commands.command(name="set_announcement_channel", description="Ändra announcement kanal")
+    async def set_announcement_channel(self, interaction: discord.Interaction, announcement_channel: discord.TextChannel):
+        if self.channel == announcement_channel.id:
+            return await interaction.response.send_message(f"{announcement_channel} är redan vald", ephemeral=True)
 
-        self.channel = script_channel.id
+        self.channel = announcement_channel.id
 
-        await interaction.response.send_message(f"Ändrade annoucement kanal for pridereactions till {script_channel}", ephemeral=True)
+        await interaction.response.send_message(f"Ändrade annoucement kanal for pridereactions till {announcement_channel}", ephemeral=True)
 
 
 async def setup(bot: commands.Bot):
-    await bot.add_cog(WeeklyPoll(bot))
+    await bot.add_cog(Pride(bot))
