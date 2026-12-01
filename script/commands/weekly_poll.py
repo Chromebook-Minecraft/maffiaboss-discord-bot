@@ -3,13 +3,12 @@ import os
 import re
 import string
 import random
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
-from typing import Literal, Optional
 
 import discord
 from discord import app_commands
-from discord.ext import commands, tasks
+from discord.ext import commands
 
 
 DATA_DIR = Path(__file__).parent.parent.parent / "data"
@@ -93,7 +92,7 @@ class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Admin-
 
         ext = os.path.splitext(attachment.filename)[1] or ".png"
         safe_name = re.sub(r"[^a-zA-Z0-9_-]", "_", script_name)
-        saved_image_path = os.path.join(SHEETS_DIR, f"{safe_name}{ext}")
+        saved_image_path = SHEETS_DIR / f"{safe_name}{ext}"
         await attachment.save(saved_image_path)
 
         key = scripts_json["available_keys"].pop()
@@ -198,10 +197,14 @@ class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Admin-
             script["in_poll"] = True
             script_channel_id = scripts_json["script_channel_id"]
             script_channel = self.bot.get_channel(script_channel_id) or await self.bot.fetch_channel(script_channel_id)
-            script_message = await script_channel.fetch_message(script["message_id"])
-            await script_message.add_reaction("🗳️")
-            save_json(SCRIPTS_FILE, scripts_json)
-            return await interaction.response.send_message(f"{script['name']} är nu tillagt.", ephemeral=True)
+
+            if isinstance(script_channel, discord.abc.Messageable):
+                script_message = await script_channel.fetch_message(script["message_id"])
+                await script_message.add_reaction("🗳️")
+                save_json(SCRIPTS_FILE, scripts_json)
+                return await interaction.response.send_message(f"{script['name']} är nu tillagt.", ephemeral=True)
+            else:
+                return await interaction.response.send_message(f"Något gick fel", ephemeral=True)
 
     @app_commands.command(name="remove_script", description="Ta bort script från poll")
     async def remove_script(self, interaction: discord.Interaction, script_key: str):
@@ -218,9 +221,14 @@ class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Admin-
             script["in_poll"] = False
             script_channel_id = scripts_json["script_channel_id"]
             script_channel = self.bot.get_channel(script_channel_id) or await self.bot.fetch_channel(script_channel_id)
-            script_message = await script_channel.fetch_message(script["message_id"])
-            await script_message.remove_reaction("🗳️")
-            return await interaction.response.send_message(f"{script['name']} är nu tillagt.", ephemeral=True)
+            if isinstance(script_channel, discord.abc.Messageable):
+                script_message = await script_channel.fetch_message(script["message_id"])
+                if self.bot.user is not None:
+                    await script_message.remove_reaction("🗳️", self.bot.user)
+                    save_json(SCRIPTS_FILE, scripts_json)
+                    return await interaction.response.send_message(f"{script['name']} är nu borttaget.", ephemeral=True)
+            
+            return await interaction.response.send_message(f"Något gick fel", ephemeral=True)
             
     @app_commands.command(name="poll", description="Skicka poll och lägg upp scripts i en tråd")
     async def poll(self, interaction: discord.Interaction, channel: discord.TextChannel, message: str):
@@ -289,14 +297,21 @@ class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Admin-
         poll_json = load_json(POLL_FILE)
         if not poll_json["poll_channel_id"]: 
             return await interaction.followup.send("Finns ingen poll att stänga", ephemeral=True)
+        if not poll_json["message_ids"]: 
+            return await interaction.followup.send("Jag har tappat bort pollen...", ephemeral=True)
+
         poll_channel = await self.bot.fetch_channel(poll_json["poll_channel_id"])
-        poll_message = await poll_channel.fetch_message(poll_id)
-        if poll_message:
-            poll_message.end_poll()
-        else:
-            return await interaction.followup.send("Finns ingen poll att stänga", ephemeral=True)
-        
-        await interaction.followup.send("Poll stängdes", ephemeral=True)
+        if not isinstance(poll_channel, discord.abc.Messageable):
+            return await interaction.followup.send("Något gick fel.", ephemeral=True)
+
+        for message_id in poll_json["message_ids"]:
+            poll_message = await poll_channel.fetch_message(message_id)
+            if poll_message:
+                if not poll_message.poll: continue
+                await poll_message.end_poll()
+
+        return await interaction.followup.send("Poll stängdes", ephemeral=True)
+
 
     @app_commands.command(name="winner", description="Annoncera script efter pollen")
     async def winner(self, interaction: discord.Interaction, channel: discord.TextChannel):
@@ -306,7 +321,7 @@ class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Admin-
         poll_ids = poll_json["message_ids"]
         poll_channel = await self.bot.fetch_channel(poll_json["poll_channel_id"])
         
-        if not poll_channel or not poll_ids:
+        if not poll_channel or not poll_ids or not isinstance(poll_channel, discord.abc.Messageable):
             return await interaction.followup.send("Hittade ingen aktiv poll att räkna röster från.", ephemeral=True)
 
         highest_votes = 0
