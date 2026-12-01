@@ -4,8 +4,8 @@ A modular `discord.py` bot built to simplify *Blood on the Clocktower* script po
 
 ## Features
 
-* **Script Library:** The bot can store up to 260 scripts along with character sheets.
-* **Automated Poll:** Takes stored scripts and generates polls (and splits them if necessary).
+* **Script Library:** The bot can store scripts with character sheets.
+* **Automated Poll:** Takes stored scripts and generates polls.
 * **Modularity:** Additional commands can easily be made in `script/commands/`.
 
 ## Running Locally
