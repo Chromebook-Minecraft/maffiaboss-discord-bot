@@ -1,15 +1,14 @@
 import json
 import os
+import random
 import re
 import string
-import random
 from datetime import timedelta
 from pathlib import Path
 
 import discord
 from discord import app_commands
 from discord.ext import commands
-
 
 DATA_DIR = Path(__file__).parent.parent.parent / "data"
 
@@ -202,7 +201,7 @@ class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Admin-
                 save_json(SCRIPTS_FILE, scripts_json)
                 return await interaction.response.send_message(f"{script['name']} är nu tillagt.", ephemeral=True)
             else:
-                return await interaction.response.send_message(f"Något gick fel", ephemeral=True)
+                return await interaction.response.send_message("Något gick fel", ephemeral=True)
 
     @app_commands.command(name="remove_script", description="Ta bort script från poll")
     async def remove_script(self, interaction: discord.Interaction, script_key: str):
@@ -226,7 +225,7 @@ class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Admin-
                     save_json(SCRIPTS_FILE, scripts_json)
                     return await interaction.response.send_message(f"{script['name']} är nu borttaget.", ephemeral=True)
             
-            return await interaction.response.send_message(f"Något gick fel", ephemeral=True)
+            return await interaction.response.send_message("Något gick fel", ephemeral=True)
             
     @app_commands.command(name="poll", description="Skicka poll och lägg upp scripts i en tråd")
     async def poll(self, interaction: discord.Interaction, channel: discord.TextChannel, message: str):
@@ -268,7 +267,7 @@ class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Admin-
             name="Character Sheets — Veckans Scripts",
         )
 
-        for key, script_data in scripts.items():
+        for script_data in scripts.items().values():
             img_path = script_data["image"]
             if img_path and os.path.exists(img_path):
                 await thread.send(
