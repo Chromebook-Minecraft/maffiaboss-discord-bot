@@ -21,6 +21,7 @@ class MaffiaBot(commands.Bot):
     async def setup_hook(self):
         commands_dir = Path(__file__).parent / "commands"
         for file in commands_dir.glob("*.py"):
+            if file.stem.startswith("_"): continue
             await self.load_extension(f"commands.{file.stem}")
 
         synced = await self.tree.sync()
