@@ -46,7 +46,7 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="botc", group_descri
             return await interaction.response.send_message("Inga scripts sparade", ephemeral=True)
 
         lines = [
-            f" - **{data['name']}** ({len(data.get('images', []))} bild{'er' if len(data.get('images', [])) != 1 else ''}){' 🏳️‍⚧️' if data['in_poll'] else ''}: `{key}`"
+            f" - **{data['name']}** ({len(data.get('images', []))} bild{'er' if len(data.get('images', [])) != 1 else ''}){' 🏳️‍⚧️' if data['in_poll'] else ''}"
             for key, data in scripts.items()
         ]
         await interaction.response.send_message("\n".join(lines), ephemeral=True)
@@ -206,7 +206,7 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="botc", group_descri
                 )
 
             files = self._build_script_files(script_data)
-            text = f"Veckans vinnande script med **{highest_votes}** {vote_word} är: **{winner_name}**!"
+            text = f"Vinnande scriptet med **{highest_votes}** {vote_word} är: **{winner_name}**!"
             await poll_channel.send(content=text, files=files) if files else await poll_channel.send(content=text)
         else:
             await poll_channel.send(

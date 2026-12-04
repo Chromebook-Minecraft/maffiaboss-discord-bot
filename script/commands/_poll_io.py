@@ -18,19 +18,15 @@ def load_json(path: Path) -> dict:
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
-
 def save_json(path: Path, data: dict):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
 
-
 def get_empty_scripts_json() -> dict:
     return {"script_channel_id": None, "scripts": {}}
 
-
 def make_script_key(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_") or "script"
-
 
 def make_script_autocomplete(in_poll: bool | None = None):
     async def autocomplete(interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
@@ -45,7 +41,6 @@ def make_script_autocomplete(in_poll: bool | None = None):
         return matches[:25]
 
     return autocomplete
-
 
 class PollIOMixin:
     bot: commands.Bot
