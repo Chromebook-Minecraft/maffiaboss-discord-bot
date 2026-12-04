@@ -244,4 +244,4 @@ class PollIOMixin:
             self._delete_script_images(scripts[script_to_remove])
             del scripts[script_to_remove]
             save_json(SCRIPTS_FILE, scripts_json)
-            print(f"[BOTC] Deleted script '{script_to_remove}' because its upload message was deleted.")
+            print(f"[POLL] Deleted script '{script_to_remove}' because its upload message was deleted.")

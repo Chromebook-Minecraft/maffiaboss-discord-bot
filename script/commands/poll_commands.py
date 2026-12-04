@@ -18,7 +18,7 @@ from ._poll_io import (
 
 
 @app_commands.default_permissions(administrator=True)
-class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="botc", group_description="Admin-kommandon gällande botc poll/script hantering."):
+class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_description="Admin-kommandon gällande botc poll/script hantering."):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self.ensure_files()
@@ -39,7 +39,7 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="botc", group_descri
 
         await interaction.response.send_message(f"Ändrade scripts_kanalen till {script_channel} (eventuella scripts i gamla kanalen är bortagna)", ephemeral=True)
 
-    @app_commands.command(name="saved_scripts", description="Visa sparade script")
+    @app_commands.command(name="saved", description="Visa sparade script")
     async def saved_scripts(self, interaction: discord.Interaction):
         scripts = load_json(SCRIPTS_FILE).get("scripts", {})
         if not scripts:
@@ -51,22 +51,21 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="botc", group_descri
         ]
         await interaction.response.send_message("\n".join(lines), ephemeral=True)
 
-    @app_commands.command(name="display_script", description="Visa sparat script")
-    @app_commands.autocomplete(script_key=make_script_autocomplete())
-    async def display_script(self, interaction: discord.Interaction, script_key: str, channel: discord.TextChannel):
+    @app_commands.command(name="show", description="Visa sparat script")
+    @app_commands.autocomplete(script=make_script_autocomplete())
+    async def show_script(self, interaction: discord.Interaction, script: str):
         await interaction.response.defer(ephemeral=True)
         
         scripts_json = load_json(SCRIPTS_FILE)
-        script = scripts_json.get("scripts", {}).get(script_key)
-        if not script:
+        script_data = scripts_json.get("scripts", {}).get(script)
+        if not script_data:
             return await interaction.followup.send("Scriptet finns inte.", ephemeral=True)
 
-        files = self._build_script_files(script)
+        files = self._build_script_files(script_data)
         if not files:
             return await interaction.followup.send("Hittade inga bilder för scriptet.", ephemeral=True)
 
-        await channel.send(content=f"**{script['name']}**", files=files)
-        await interaction.followup.send(f"Skickat i {channel}", ephemeral=True)
+        await interaction.followup.send(content=f"**{script_data['name']}**", files=files)
 
     async def _set_script_poll_status(self, interaction: discord.Interaction, script_key: str, in_poll: bool):
         scripts_json = load_json(SCRIPTS_FILE)
@@ -101,19 +100,23 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="botc", group_descri
 
         return await interaction.response.send_message("Något gick fel.", ephemeral=True)
 
-    @app_commands.command(name="add_script", description="Addera script till poll")
+    @app_commands.command(name="add", description="Addera script till poll")
     @app_commands.autocomplete(script=make_script_autocomplete(in_poll=False))
     async def add_script(self, interaction: discord.Interaction, script: str):
         await self._set_script_poll_status(interaction, script, in_poll=True)
 
-    @app_commands.command(name="remove_script", description="Ta bort script från poll")
+    @app_commands.command(name="remove", description="Ta bort script från poll")
     @app_commands.autocomplete(script=make_script_autocomplete(in_poll=True))
     async def remove_script(self, interaction: discord.Interaction, script: str):
         await self._set_script_poll_status(interaction, script, in_poll=False)
 
     @app_commands.command(name="poll", description="Skicka poll och lägg upp scripts i en tråd")
-    async def poll(self, interaction: discord.Interaction, channel: discord.TextChannel, message: str):
+    async def poll(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True)
+
+        channel = interaction.channel
+        if not isinstance(channel, discord.abc.Messageable):
+            return await interaction.followup.send("Något gick fel", ephemeral=True)
 
         scripts_json = load_json(SCRIPTS_FILE)
         scripts = scripts_json.get("scripts", {})
@@ -138,7 +141,7 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="botc", group_descri
             for script_data in chunk:
                 poll.add_answer(text=script_data["name"])
 
-            msg = await channel.send(content=message if index == 1 else None, poll=poll)
+            msg = await channel.send(content=None, poll=poll)
             poll_messages.append(msg)
 
         thread = await poll_messages[-1].create_thread(name="Character Sheets")
@@ -154,9 +157,9 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="botc", group_descri
         poll_json = load_json(POLL_FILE)
         poll_json["poll_channel_id"] = channel.id
         poll_json["message_ids"] = [m.id for m in poll_messages]
-        save_json(POLL_FILE, poll_json)
+        save_json(POLL_FILE, data=poll_json)
 
-        await interaction.followup.send(f"Skickade poll och lade upp alla character sheets i tråden {thread.mention}!", ephemeral=True)
+        await interaction.followup.send("Skickade poll.", ephemeral=True)
 
     @app_commands.command(name="close", description="Stäng pollen")
     async def close(self, interaction: discord.Interaction):
