@@ -18,15 +18,19 @@ def load_json(path: Path) -> dict:
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
+
 def save_json(path: Path, data: dict):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
 
+
 def get_empty_scripts_json() -> dict:
     return {"script_channel_id": None, "scripts": {}}
 
+
 def make_script_key(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_") or "script"
+
 
 def make_script_autocomplete(in_poll: bool | None = None):
     async def autocomplete(interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
@@ -42,6 +46,7 @@ def make_script_autocomplete(in_poll: bool | None = None):
 
     return autocomplete
 
+
 class PollIOMixin:
     bot: commands.Bot
 
@@ -52,12 +57,14 @@ class PollIOMixin:
         if not os.path.exists(POLL_FILE):
             save_json(POLL_FILE, {"poll_channel_id": None, "message_ids": []})
 
+
     def _build_script_files(self, script_data: dict) -> list[discord.File]:
         return [
             discord.File(path)
             for path in script_data.get("images", [])
             if os.path.exists(path)
         ]
+
 
     async def _save_attachments(self, script_key: str, attachments: list[discord.Attachment]) -> list[str]:
         saved_paths = []
@@ -68,10 +75,12 @@ class PollIOMixin:
             saved_paths.append(str(img_path))
         return saved_paths
 
+
     def _delete_script_images(self, script_data: dict):
         for img_path in script_data.get("images", []):
             if os.path.exists(img_path):
                 os.remove(img_path)
+
 
     async def _validate_script_message(self, message: discord.Message):
         name = message.content.strip().split("\n")[0].strip()
@@ -90,10 +99,12 @@ class PollIOMixin:
                 return None
         return name, message.attachments
 
+
     async def _reject_message(self, message: discord.Message, reason: str):
         await message.add_reaction("❌")
         err = await message.reply(reason, mention_author=False)
         await err.delete(delay=8)
+
 
     async def _close_active_polls(self) -> bool:
         poll_json = load_json(POLL_FILE)
@@ -121,6 +132,7 @@ class PollIOMixin:
         save_json(POLL_FILE, poll_json)
         return closed_any
 
+
     async def _tally_poll_winners(
         self, poll_channel: discord.abc.Messageable, poll_ids: list[int]
     ) -> tuple[int, list[str]]:
@@ -144,10 +156,12 @@ class PollIOMixin:
 
         return highest_votes, winners
 
+
     def _format_winners(self, winners: list[str]) -> str:
         if len(winners) == 2:
             return f"**{winners[0]}** och **{winners[1]}**"
         return ", ".join(f"**{w}**" for w in winners[:-1]) + f" och **{winners[-1]}**"
+
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
@@ -175,6 +189,7 @@ class PollIOMixin:
         }
         save_json(SCRIPTS_FILE, scripts_json)
         await message.add_reaction("✅")
+
 
     @commands.Cog.listener()
     async def on_raw_message_edit(self, payload: discord.RawMessageUpdateEvent):
@@ -230,6 +245,7 @@ class PollIOMixin:
         }
         save_json(SCRIPTS_FILE, scripts_json)
         await message.add_reaction("✅")
+
 
     @commands.Cog.listener()
     async def on_raw_message_delete(self, payload: discord.RawMessageDeleteEvent):

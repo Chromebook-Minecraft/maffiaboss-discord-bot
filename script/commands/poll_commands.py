@@ -23,6 +23,7 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_desc
         self.bot = bot
         self.ensure_files()
 
+
     @app_commands.command(name="set_script_channel", description="Ändra script kanal **rensar script databas**")
     async def set_script_channel(self, interaction: discord.Interaction, script_channel: discord.TextChannel):
         script_json = load_json(SCRIPTS_FILE)
@@ -39,6 +40,7 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_desc
 
         await interaction.response.send_message(f"Ändrade scripts_kanalen till {script_channel} (eventuella scripts i gamla kanalen är bortagna)", ephemeral=True)
 
+
     @app_commands.command(name="saved", description="Visa sparade script")
     async def saved_scripts(self, interaction: discord.Interaction):
         scripts = load_json(SCRIPTS_FILE).get("scripts", {})
@@ -50,6 +52,7 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_desc
             for key, data in scripts.items()
         ]
         await interaction.response.send_message("\n".join(lines), ephemeral=True)
+
 
     @app_commands.command(name="show", description="Visa sparat script")
     @app_commands.autocomplete(script=make_script_autocomplete())
@@ -67,20 +70,30 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_desc
 
         await interaction.followup.send(content=f"**{script_data['name']}**", files=files)
 
-    async def _set_script_poll_status(self, interaction: discord.Interaction, script_key: str, in_poll: bool):
+
+    async def _set_script_poll_status(self, interaction: discord.Interaction, script_key: str, in_poll: bool, multiple: bool = False):
         scripts_json = load_json(SCRIPTS_FILE)
         scripts = scripts_json.get("scripts", {})
         script = scripts.get(script_key)
         if not script:
-            return await interaction.response.send_message("Scriptet finns inte.", ephemeral=True)
+            if not multiple:
+                return await interaction.response.send_message("Scriptet finns inte.", ephemeral=True)
+            else:
+                return await interaction.followup.send(f"{script_key} hittades inte, hoppar över.", ephemeral=True)
 
         if script.get("in_poll") == in_poll:
             msg = "Redan tillagt" if in_poll else "Redan borttaget"
-            return await interaction.response.send_message(msg, ephemeral=True)
+            if not multiple:
+                return await interaction.response.send_message(msg, ephemeral=True)
+            else:
+                return
 
         script_channel_id = scripts_json.get("script_channel_id")
         if not script_channel_id:
-            return await interaction.response.send_message("Ingen script-kanal är inställd.", ephemeral=True)
+            if not multiple:
+                return await interaction.response.send_message("Ingen script-kanal är inställd.", ephemeral=True)
+            else:
+                return
 
         script_channel = self.bot.get_channel(script_channel_id) or await self.bot.fetch_channel(script_channel_id)
         if isinstance(script_channel, discord.abc.Messageable):
@@ -96,19 +109,50 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_desc
 
             script["in_poll"] = in_poll
             save_json(SCRIPTS_FILE, scripts_json)
-            return await interaction.response.send_message(f"{script['name']} är nu {status_text}.", ephemeral=True)
+            if not multiple:
+                return await interaction.response.send_message(f"{script['name']} är nu {status_text}.", ephemeral=True)
+            else:
+                return
 
-        return await interaction.response.send_message("Något gick fel.", ephemeral=True)
+        if not multiple:
+            return await interaction.response.send_message("Något gick fel.", ephemeral=True)
+        else:
+            return
+
+
+    async def _set_all_script_statuses(self, interaction: discord.Interaction, in_poll: bool):
+        await interaction.response.defer(ephemeral=True)
+
+        scripts_json = load_json(SCRIPTS_FILE)
+        scripts = scripts_json.get("scripts", {})
+
+        for script_name in scripts:
+            await self._set_script_poll_status(interaction, script_key=script_name, in_poll=in_poll, multiple=True)
+
+        await interaction.followup.send(f"{'Lade till' if in_poll else 'Tog bort'} alla scripts {'från' if not in_poll else 'till'} pollen.")
+
 
     @app_commands.command(name="add", description="Addera script till poll")
     @app_commands.autocomplete(script=make_script_autocomplete(in_poll=False))
     async def add_script(self, interaction: discord.Interaction, script: str):
-        await self._set_script_poll_status(interaction, script, in_poll=True)
+        await self._set_script_poll_status(interaction, script_key=script, in_poll=True)
+
+
+    @app_commands.command(name="add_all", description="Lägg till alla script i pollen.")
+    async def add_all_scripts(self, interaction: discord.Interaction):
+        await self._set_all_script_statuses(interaction=interaction, in_poll=True)
+
 
     @app_commands.command(name="remove", description="Ta bort script från poll")
     @app_commands.autocomplete(script=make_script_autocomplete(in_poll=True))
     async def remove_script(self, interaction: discord.Interaction, script: str):
-        await self._set_script_poll_status(interaction, script, in_poll=False)
+        await self._set_script_poll_status(interaction, script_key=script, in_poll=False)
+
+
+    @app_commands.command(name="remove_all", description="Ta bort alla script i pollen.")
+    async def remove_all_scripts(self, interaction: discord.Interaction):
+        await self._set_all_script_statuses(interaction=interaction, in_poll=False)
+
 
     @app_commands.command(name="poll", description="Skicka poll och lägg upp scripts i en tråd")
     async def poll(self, interaction: discord.Interaction):
@@ -161,6 +205,7 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_desc
 
         await interaction.followup.send("Skickade poll.", ephemeral=True)
 
+
     @app_commands.command(name="close", description="Stäng pollen")
     async def close(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True)
@@ -172,6 +217,7 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_desc
         closed = await self._close_active_polls()
         if closed: return await interaction.followup.send("Pollen stängdes.", ephemeral=True)
         return await interaction.followup.send("Pollen var redan stängd eller raderad.", ephemeral=True)
+
 
     @app_commands.command(name="winner", description="Annoncera script efter pollen")
     async def winner(self, interaction: discord.Interaction):
@@ -218,6 +264,7 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_desc
 
         await self._close_active_polls()
         await interaction.followup.send("Vinnaren har annonserats!", ephemeral=True)
+
 
 async def setup(bot: commands.Bot):
     await bot.add_cog(WeeklyPoll(bot))
