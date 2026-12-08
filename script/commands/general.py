@@ -13,7 +13,7 @@ class Commands(commands.Cog):
     @app_commands.command(name="ping", description="Kollar min reaktionsförmåga")
     async def ping(self, interaction: discord.Interaction):
         latency_ms = round(self.bot.latency * 1000)
-        await interaction.response.send_message(f"Pong! I reacted in: {latency_ms} milliseconds!", ephemeral=True)
+        await interaction.response.send_message(f"Pong! Jag reagerade på: {latency_ms} millisekunder!", ephemeral=True)
 
 
     @app_commands.command(name="whisper", description="Får botten att säga något anonymt i kanalen")
