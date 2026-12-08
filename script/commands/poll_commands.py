@@ -100,11 +100,11 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_desc
             script_message = await script_channel.fetch_message(script["message_id"])
 
             if in_poll:
-                await script_message.add_reaction("🗳️")
+                await script_message.add_reaction("🏳️‍⚧️")
                 status_text = "tillagt"
             else:
                 if self.bot.user is not None:
-                    await script_message.remove_reaction("🗳️", self.bot.user)
+                    await script_message.remove_reaction("🏳️‍⚧️", self.bot.user)
                 status_text = "borttaget"
 
             script["in_poll"] = in_poll
