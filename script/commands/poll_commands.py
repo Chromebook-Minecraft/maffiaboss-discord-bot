@@ -57,7 +57,7 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_desc
     @app_commands.command(name="show", description="Visa sparat script")
     @app_commands.autocomplete(script=make_script_autocomplete())
     async def show_script(self, interaction: discord.Interaction, script: str):
-        await interaction.response.defer(ephemeral=True)
+        await interaction.response.defer()
         
         scripts_json = load_json(SCRIPTS_FILE)
         script_data = scripts_json.get("scripts", {}).get(script)
