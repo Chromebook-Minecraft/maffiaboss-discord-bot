@@ -188,6 +188,7 @@ class PollIOMixin:
             "message_id": message.id,
         }
         save_json(SCRIPTS_FILE, scripts_json)
+        print(f"[POLL] Added script '{script_key}' because a valid message got uploaded.")
         await message.add_reaction("✅")
 
 
@@ -244,6 +245,7 @@ class PollIOMixin:
             "message_id": message.id,
         }
         save_json(SCRIPTS_FILE, scripts_json)
+        print(f"[POLL] Modified script '{new_key}' because its upload message was edited.")
         await message.add_reaction("✅")
 
 
