@@ -99,12 +99,13 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_desc
         if isinstance(script_channel, discord.abc.Messageable):
             script_message = await script_channel.fetch_message(script["message_id"])
 
+            emoji = interaction.client.get_emoji(1508249143288791130) or "🏳️‍⚧️"
             if in_poll:
-                await script_message.add_reaction("🗳️")
+                await script_message.add_reaction(emoji)
                 status_text = "tillagt"
             else:
                 if self.bot.user is not None:
-                    await script_message.remove_reaction("🗳️", self.bot.user)
+                    await script_message.remove_reaction(emoji, self.bot.user)
                 status_text = "borttaget"
 
             script["in_poll"] = in_poll
