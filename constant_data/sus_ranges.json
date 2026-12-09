@@ -1,0 +1,32 @@
+{
+  "garanteed": {
+    "lower": 80,
+    "upper": 100,
+    "verdict": "nOMinErA hOnOM!!"
+  },
+  "likely": {
+    "lower": 51,
+    "upper": 79,
+    "verdict": "Ganska sus..."
+  },
+  "split": {
+    "lower": 50,
+    "upper": 50,
+    "verdict": "Perfectly balanced... As all things should be."
+  },
+  "unlikely": {
+    "lower": 40,
+    "upper": 49,
+    "verdict": "Bara en lunatic, trust"
+  },
+  "unclear": {
+    "lower": 20,
+    "upper": 39,
+    "verdict": "Kan vara ond, mer än så vet jag tyvärr inte..."
+  },
+  "impossible": {
+    "lower": 0,
+    "upper": 19,
+    "verdict": "Vad tror du egentligen?"
+  }
+}
