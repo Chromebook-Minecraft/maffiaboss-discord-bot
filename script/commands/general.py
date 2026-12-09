@@ -4,7 +4,7 @@ import random
 from pathlib import Path
 
 import discord
-from discord import app_commands
+from discord import AllowedMentions, app_commands
 from discord.ext import commands
 
 DATA_DIR = Path(__file__).parent.parent.parent / "data"
@@ -57,7 +57,7 @@ class Commands(commands.Cog):
         users = sus_json.get("users", {})
         sus_alternatives = users.get(str(member.id), [])
 
-        percent = random.choice(sus_alternatives) if sus_alternatives else random.Random(member.id).randint(0, 100)
+        percent = random.choice(sus_alternatives) if sus_alternatives else random.Random(member.id).randint(50, 90)
 
         verdict = "Oklart?"
         sus_ranges = sus_json.get("sus_ranges", {})
@@ -65,7 +65,7 @@ class Commands(commands.Cog):
             if sus_range["lower"] <= percent <= sus_range["upper"]:
                 verdict = sus_range["verdict"]
 
-        await interaction.response.send_message(f"{member.nick} är **{percent}% Demon** — {verdict}")
+        await interaction.response.send_message(f"{member.mention} är **{percent}% Demon** — {verdict}", allowed_mentions=AllowedMentions.none())
 
     @app_commands.command(name="sus-o-rigg", description="Ange hur mycket demon någon är")
     @app_commands.default_permissions(administrator=True)
