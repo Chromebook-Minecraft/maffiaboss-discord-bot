@@ -32,8 +32,10 @@ class Commands(commands.Cog):
         if not os.path.exists(path=SUS_USERS):
             print("[GENERAL] No sus-o-meter ranges detected.")
             save_json(SUS_RANGES, {})
+        self.sus_users = load_json(SUS_USERS)
+        self.sus_ranges = load_json(SUS_USERS)
 
-        
+
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self.ensure_files()
@@ -58,18 +60,16 @@ class Commands(commands.Cog):
     @app_commands.command(name="sus-o-meter", description="Kollar hur stor chans det är att någon är Demonen")
     async def sus(self, interaction: discord.Interaction, member: discord.Member):
         if not self.bot.user: return await interaction.response.send_message("Något gick fel", ephemeral=True)
-        
-        if member.id == self.bot.user.id:
-            return await interaction.response.send_message(f"{member.nick} är **100% Townsfolk** — Vad trodde du ens?")
 
-        users = load_json(SUS_USERS)
-        sus_alternatives = users.get(str(member.id), [])
+        if member.id == self.bot.user.id:
+            return await interaction.response.send_message(f"{member.display_name} är **100% Townsfolk** — Vad trodde du ens?")
+
+        sus_alternatives = self.sus_users.get(member.id, [])
 
         percent = random.choice(sus_alternatives) if sus_alternatives else random.Random(member.id).randint(50, 90)
 
         verdict = "Oklart?"
-        sus_ranges = load_json(SUS_RANGES)
-        for sus_range in sus_ranges.values():
+        for sus_range in self.sus_ranges.values():
             if sus_range["lower"] <= percent <= sus_range["upper"]:
                 verdict = sus_range["verdict"]
 
@@ -78,12 +78,11 @@ class Commands(commands.Cog):
     @app_commands.command(name="sus-o-rigg", description="Ange hur mycket demon någon är")
     @app_commands.default_permissions(administrator=True)
     async def set_user_sus(self, interaction: discord.Interaction, member: discord.Member, sus: int):
-        users = load_json(SUS_USERS)
-        user = users.get(str(member.id), [])
-        
+        user = self.sus_users.get(member.id, [])
+
         user.append(sus)
 
-        save_json(SUS_USERS, users)
+        save_json(SUS_USERS, self.sus_users)
         await interaction.response.send_message(f"{member.mention} har nu fått nya demon-attributer.")
 
     @app_commands.command(name="coinflip", description="Singlar slant")
