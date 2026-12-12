@@ -1,5 +1,4 @@
 import datetime
-import json
 import os
 import random
 from collections import defaultdict
@@ -7,6 +6,7 @@ from pathlib import Path
 
 import aiofiles
 import discord
+import msgspec
 from discord import AllowedMentions, app_commands
 from discord.ext import commands
 
@@ -16,14 +16,14 @@ SUS_USERS = DATA_DIR / "sus_users.json"
 SUS_RANGES = CONSTANT_DIR / "sus_ranges.json"
 
 
-def load_json(path: Path) -> dict:
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+def load_json(decoder: msgspec.json.Decoder, path: Path) -> dict:
+    with open(path, "rb", encoding="utf-8") as f:
+        return decoder.decode(f.read())
 
 
-def save_json(path: Path, data: dict):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
+def save_json(encoder: msgspec.json.Encoder, path: Path, data: dict):
+    with open(path, "wb", encoding="utf-8") as f:
+        f.write(msgspec.json.format(encoder.encode(data), indent=2))
 
 
 class Commands(commands.Cog):
@@ -31,16 +31,18 @@ class Commands(commands.Cog):
         DATA_DIR.mkdir(exist_ok=True)
         CONSTANT_DIR.mkdir(parents=True, exist_ok=True)
         if not os.path.exists(path=SUS_USERS):
-            save_json(SUS_USERS, {})
+            save_json(self.encoder, SUS_USERS, {})
         if not os.path.exists(path=SUS_RANGES):
             print("[GENERAL] No sus-o-meter ranges detected.")
-            save_json(SUS_RANGES, {})
-        self.sus_users = defaultdict(list, load_json(SUS_USERS))
-        self.sus_ranges = list(load_json(SUS_RANGES).values())
+            save_json(self.encoder, SUS_RANGES, {})
+        self.sus_users = defaultdict(list, load_json(self.decoder, SUS_USERS))
+        self.sus_ranges = list(load_json(self.decoder, SUS_RANGES).values())
 
 
     def __init__(self, bot: commands.Bot):
         self.bot = bot
+        self.encoder = msgspec.json.Encoder()
+        self.decoder = msgspec.json.Decoder()
         self.ensure_files()
 
 
@@ -86,8 +88,8 @@ class Commands(commands.Cog):
 
         user.append(sus)
 
-        async with aiofiles.open(SUS_USERS, "w", encoding="utf-8") as f:
-            json.dump(self.sus_users, f, indent=2)
+        async with aiofiles.open(SUS_USERS, "wb", encoding="utf-8") as f:
+            await f.write(msgspec.json.format(self.encoder.encode(self.sus_users), indent=2))
 
         await interaction.response.send_message(f"{member.mention} har nu fått nya demon-attributer.")
 
