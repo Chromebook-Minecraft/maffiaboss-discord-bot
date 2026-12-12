@@ -1,3 +1,4 @@
+import datetime
 import json
 import os
 import random
@@ -64,11 +65,11 @@ class Commands(commands.Cog):
             return await interaction.response.send_message("Något gick fel", ephemeral=True)
 
         if member.id == self.bot.user.id:
-            return await interaction.response.send_message(f"{member.display_name} är **100% Townsfolk** — Vad trodde du ens?")
+            return await interaction.response.send_message(f"{member.mention} är **100% Townsfolk** — Vad trodde du ens?", allowed_mentions=AllowedMentions.none())
 
         sus_alternatives = self.sus_users.get(str(member.id), None)
 
-        percent = random.choice(sus_alternatives) if sus_alternatives else random.Random(member.id).randint(50, 90)
+        percent = random.choice(sus_alternatives) if sus_alternatives else random.Random(member.id+datetime.date.today().day).randint(40, 95)
 
         verdict = "Oklart?"
         for sus_range in self.sus_ranges:
