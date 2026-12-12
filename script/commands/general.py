@@ -17,12 +17,12 @@ SUS_RANGES = CONSTANT_DIR / "sus_ranges.json"
 
 
 def load_json(decoder: msgspec.json.Decoder, path: Path) -> dict:
-    with open(path, "rb", encoding="utf-8") as f:
+    with open(path, "rb") as f:
         return decoder.decode(f.read())
 
 
 def save_json(encoder: msgspec.json.Encoder, path: Path, data: dict):
-    with open(path, "wb", encoding="utf-8") as f:
+    with open(path, "wb") as f:
         f.write(msgspec.json.format(encoder.encode(data), indent=2))
 
 
@@ -88,7 +88,7 @@ class Commands(commands.Cog):
 
         user.append(sus)
 
-        async with aiofiles.open(SUS_USERS, "wb", encoding="utf-8") as f:
+        async with aiofiles.open(SUS_USERS, "wb") as f:
             await f.write(msgspec.json.format(self.encoder.encode(self.sus_users), indent=2))
 
         await interaction.response.send_message(f"{member.mention} har nu fått nya demon-attributer.")
