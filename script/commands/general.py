@@ -1,3 +1,4 @@
+import asyncio
 import datetime
 import os
 import random
@@ -21,9 +22,9 @@ def load_json(decoder: msgspec.json.Decoder, path: Path) -> dict:
         return decoder.decode(f.read())
 
 
-def save_json(encoder: msgspec.json.Encoder, path: Path, data: dict):
-    with open(path, "wb") as f:
-        f.write(msgspec.json.format(encoder.encode(data), indent=2))
+async def save_json(encoder: msgspec.json.Encoder, path: Path, data: dict):
+    async with aiofiles.open(path, "wb") as f:
+        await f.write(msgspec.json.format(encoder.encode(data), indent=2))
 
 
 class Commands(commands.Cog):
@@ -31,10 +32,10 @@ class Commands(commands.Cog):
         DATA_DIR.mkdir(exist_ok=True)
         CONSTANT_DIR.mkdir(parents=True, exist_ok=True)
         if not os.path.exists(path=SUS_USERS):
-            save_json(self.encoder, SUS_USERS, {})
+            asyncio.run(save_json(self.encoder, SUS_USERS, {}))
         if not os.path.exists(path=SUS_RANGES):
             print("[GENERAL] No sus-o-meter ranges detected.")
-            save_json(self.encoder, SUS_RANGES, {})
+            asyncio.run(save_json(self.encoder, SUS_RANGES, {}))
         self.sus_users = defaultdict(list, load_json(self.decoder, SUS_USERS))
         self.sus_ranges = list(load_json(self.decoder, SUS_RANGES).values())
 
@@ -88,8 +89,7 @@ class Commands(commands.Cog):
 
         user.append(sus)
 
-        async with aiofiles.open(SUS_USERS, "wb") as f:
-            await f.write(msgspec.json.format(self.encoder.encode(self.sus_users), indent=2))
+        await save_json(self.encoder, SUS_USERS, self.sus_users)
 
         await interaction.response.send_message(f"{member.mention} har nu fått nya demon-attributer.")
 
