@@ -1,6 +1,7 @@
 import json
 import os
 import random
+from collections import defaultdict
 from pathlib import Path
 
 import discord
@@ -32,8 +33,8 @@ class Commands(commands.Cog):
         if not os.path.exists(path=SUS_USERS):
             print("[GENERAL] No sus-o-meter ranges detected.")
             save_json(SUS_RANGES, {})
-        self.sus_users = load_json(SUS_USERS)
-        self.sus_ranges = load_json(SUS_USERS)
+        self.sus_users = defaultdict(list, load_json(SUS_USERS))
+        self.sus_ranges = list(load_json(SUS_USERS).values())
 
 
     def __init__(self, bot: commands.Bot):
@@ -59,17 +60,18 @@ class Commands(commands.Cog):
 
     @app_commands.command(name="sus-o-meter", description="Kollar hur stor chans det är att någon är Demonen")
     async def sus(self, interaction: discord.Interaction, member: discord.Member):
-        if not self.bot.user: return await interaction.response.send_message("Något gick fel", ephemeral=True)
+        if not self.bot.user:
+            return await interaction.response.send_message("Något gick fel", ephemeral=True)
 
         if member.id == self.bot.user.id:
             return await interaction.response.send_message(f"{member.display_name} är **100% Townsfolk** — Vad trodde du ens?")
 
-        sus_alternatives = self.sus_users.get(member.id, [])
+        sus_alternatives = self.sus_users.get(str(member.id), None)
 
         percent = random.choice(sus_alternatives) if sus_alternatives else random.Random(member.id).randint(50, 90)
 
         verdict = "Oklart?"
-        for sus_range in self.sus_ranges.values():
+        for sus_range in self.sus_ranges:
             if sus_range["lower"] <= percent <= sus_range["upper"]:
                 verdict = sus_range["verdict"]
 
@@ -78,7 +80,7 @@ class Commands(commands.Cog):
     @app_commands.command(name="sus-o-rigg", description="Ange hur mycket demon någon är")
     @app_commands.default_permissions(administrator=True)
     async def set_user_sus(self, interaction: discord.Interaction, member: discord.Member, sus: int):
-        user = self.sus_users.get(member.id, [])
+        user = self.sus_users[str(member.id)]
 
         user.append(sus)
 
