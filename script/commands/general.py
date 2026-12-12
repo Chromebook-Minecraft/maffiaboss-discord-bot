@@ -5,6 +5,7 @@ import random
 from collections import defaultdict
 from pathlib import Path
 
+import aiofiles
 import discord
 from discord import AllowedMentions, app_commands
 from discord.ext import commands
@@ -85,7 +86,9 @@ class Commands(commands.Cog):
 
         user.append(sus)
 
-        save_json(SUS_USERS, self.sus_users)
+        async with aiofiles.open(SUS_USERS, "w", encoding="utf-8") as f:
+            json.dump(self.sus_users, f, indent=2)
+
         await interaction.response.send_message(f"{member.mention} har nu fått nya demon-attributer.")
 
     @app_commands.command(name="coinflip", description="Singlar slant")
