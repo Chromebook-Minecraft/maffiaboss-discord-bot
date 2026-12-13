@@ -64,7 +64,7 @@ class Commands(commands.Cog):
     '''
 
     @app_commands.command(name="sus-o-meter", description="Kollar hur stor chans det är att någon är Demonen")
-    async def sus(self, interaction: discord.Interaction, member: discord.Member):
+    async def sus(self, interaction: discord.Interaction, member: discord.User):
         if not self.bot.user:
             return await interaction.response.send_message("Något gick fel", ephemeral=True)
 
@@ -84,7 +84,7 @@ class Commands(commands.Cog):
 
     @app_commands.command(name="sus-o-rigg", description="Ange hur mycket demon någon är")
     @app_commands.default_permissions(administrator=True)
-    async def set_user_sus(self, interaction: discord.Interaction, member: discord.Member, sus: int):
+    async def set_user_sus(self, interaction: discord.Interaction, member: discord.User, sus: int):
         user = self.sus_users[str(member.id)]
 
         user.append(sus)
