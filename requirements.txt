@@ -1,4 +1,0 @@
-aiofiles
-discord.py
-dotenv
-msgspec
