@@ -1,11 +1,14 @@
 import os
-from pathlib import Path
 
 import discord
+from aiofiles.pathlib import Path
 from discord.ext import commands
 from dotenv import load_dotenv
 
-load_dotenv() 
+DATA_DIR = Path(__file__).parent.parent / "data"
+COMMANDS_DIR = Path(__file__).parent / "commands"
+
+load_dotenv()
 token = os.getenv("TOKEN")
 
 assert token
@@ -19,9 +22,10 @@ class MaffiaBot(commands.Bot):
         super().__init__(command_prefix="/", intents=intents)
 
     async def setup_hook(self):
-        commands_dir = Path(__file__).parent / "commands"
-        for file in commands_dir.glob("*.py"):
-            if file.stem.startswith("_"): continue
+        await DATA_DIR.mkdir(exist_ok=True)
+        for file in await COMMANDS_DIR.glob("*.py"):
+            if file.stem.startswith("_"):
+                continue
             await self.load_extension(f"commands.{file.stem}")
 
         synced = await self.tree.sync()
