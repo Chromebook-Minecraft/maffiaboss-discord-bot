@@ -29,12 +29,12 @@ async def save_json(encoder: msgspec.json.Encoder, path: Path, data: dict):
 
 class SusMeter(commands.Cog):
     def ensure_files(self):
-        DATA_DIR.mkdir(exist_ok=True)
         CONSTANT_DIR.mkdir(parents=True, exist_ok=True)
         if not os.path.exists(path=SUS_USERS):
+            print("[SUS-METER] No sus-o-meter users found.")
             asyncio.run(save_json(self.encoder, SUS_USERS, {}))
         if not os.path.exists(path=SUS_RANGES):
-            print("[GENERAL] No sus-o-meter ranges detected.")
+            print("[SUS-METER] No sus-o-meter ranges found.")
             asyncio.run(save_json(self.encoder, SUS_RANGES, {}))
         self.sus_users = defaultdict(list, load_json(self.decoder, SUS_USERS))
         self.sus_ranges = list(load_json(self.decoder, SUS_RANGES).values())
