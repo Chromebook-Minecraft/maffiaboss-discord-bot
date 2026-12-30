@@ -18,8 +18,6 @@ class Pride(commands.GroupCog, group_name="pride", group_description="🏳️‍
         self.ensure_files()
 
     def ensure_files(self):
-        DATA_DIR.mkdir(exist_ok=True)
-        
         if not PRIDE.exists():
             print("[PRIDE] No pride channel file found.")
             PRIDE.touch(exist_ok=True)
