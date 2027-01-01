@@ -1,7 +1,8 @@
 import os
+from pathlib import Path
 
 import discord
-from aiofiles.pathlib import Path
+from aiofiles import os as aos
 from discord.ext import commands
 from dotenv import load_dotenv
 
@@ -22,8 +23,8 @@ class MaffiaBot(commands.Bot):
         super().__init__(command_prefix="/", intents=intents)
 
     async def setup_hook(self):
-        await DATA_DIR.mkdir(exist_ok=True)
-        for file in await COMMANDS_DIR.glob("*.py"):
+        await aos.makedirs(DATA_DIR, exist_ok=True)
+        for file in COMMANDS_DIR.glob("*.py"):
             if file.stem.startswith("_"):
                 continue
             await self.load_extension(f"commands.{file.stem}")
